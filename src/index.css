@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Set from palettes.json. Registered so that changing it animates everywhere. */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a35c48;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f7f5f2;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --line: #e3ded8;
+  --ink: #2b2826;
+  --muted: #6d6661;
+  --on-accent: #ffffff;
+  --danger: #b3372f;
+  transition: --accent 700ms ease;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1d1b1a;
+  --surface: #282523;
+  --raised: #4d4743;
+  --line: #3b3734;
+  --ink: #ece7e3;
+  --muted: #a69e98;
+  --on-accent: #1d1b1a;
+  --danger: #ec8d84;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --font-sans: system-ui, "Segoe UI", "Noto Sans", sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans text-sm antialiased select-none overflow-hidden;
+  cursor: default;
+}
+input { @apply select-text; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="range"] { accent-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, :root { transition-duration: 0ms !important; }
+}

@@ -1,0 +1,82 @@
+name: Build
+
+# Every push is tested and packaged. A v* tag also creates a DRAFT release,
+# which stays private until it is published by hand on GitHub.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported Ubuntu keeps the glibc requirement low.
+          - os: ubuntu-22.04
+            name: linux
+            bundles: deb,rpm,appimage
+          - os: windows-latest
+            name: windows
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl file patchelf xdg-utils \
+            libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      # Tauri needs the frontend output to exist when the crate is compiled.
+      - run: npm run build
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run tauri build -- --bundles ${{ matrix.bundles }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DeskArc-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir out
+          find files -type f -exec mv -t out {} +
+          (cd out && sha256sum -- * > SHA256SUMS.txt)
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "DeskArc $TAG" --generate-notes

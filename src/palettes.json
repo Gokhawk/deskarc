@@ -1,0 +1,26 @@
+{
+  "clay": {
+    "light": { "work": "#a35c48", "shortBreak": "#4d7a5e", "longBreak": "#4d7098" },
+    "dark": { "work": "#d49a87", "shortBreak": "#8fb89e", "longBreak": "#8fafd4" }
+  },
+  "ocean": {
+    "light": { "work": "#3d6f96", "shortBreak": "#357570", "longBreak": "#6f65a0" },
+    "dark": { "work": "#8db4d6", "shortBreak": "#86bdb5", "longBreak": "#b3a8dc" }
+  },
+  "forest": {
+    "light": { "work": "#4a7044", "shortBreak": "#86622f", "longBreak": "#3a6f7b" },
+    "dark": { "work": "#9dbf92", "shortBreak": "#d0ab78", "longBreak": "#8bbac6" }
+  },
+  "lavender": {
+    "light": { "work": "#75629f", "shortBreak": "#44736d", "longBreak": "#98586f" },
+    "dark": { "work": "#b8a7dc", "shortBreak": "#8dbdb4", "longBreak": "#d9a0b3" }
+  },
+  "rose": {
+    "light": { "work": "#a0536d", "shortBreak": "#5b6f4c", "longBreak": "#54709a" },
+    "dark": { "work": "#dc9db1", "shortBreak": "#a3bb92", "longBreak": "#9bb3d8" }
+  },
+  "graphite": {
+    "light": { "work": "#5d6168", "shortBreak": "#4a705e", "longBreak": "#7d6542" },
+    "dark": { "work": "#b4b8bf", "shortBreak": "#8fb9a2", "longBreak": "#cbb28a" }
+  }
+}
