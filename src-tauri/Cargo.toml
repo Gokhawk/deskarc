@@ -30,3 +30,7 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# Dependency debug info makes target/debug several times larger.
+[profile.dev.package."*"]
+debug = false
